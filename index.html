@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة إدارة شركة الكهرباء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== المتغيرات والثيم ===== */
+:root{--bg:#f3f6fb;--card:#fff;--ink:#0f1b2d;--mut:#64748b;--line:#e2e8f1;--pri:#1457d9;--pri2:#e8f0ff;--acc:#f5a524;
+--ok:#0f9d6a;--ok2:#e3f6ee;--warn:#d97706;--warn2:#fff3dc;--bad:#d62839;--bad2:#fde8ea;--side:#0b1f3a;--sideInk:#b9c8e0;
+--sh:0 1px 2px rgba(15,27,45,.06),0 6px 18px rgba(15,27,45,.05);--r:14px}
+[data-theme=dark]{--bg:#09101d;--card:#111b2e;--ink:#e7eef9;--mut:#8fa3c0;--line:#1f2f4a;--pri:#5b95ff;--pri2:#16264a;
+--ok:#2dd4a0;--ok2:#0f2e27;--warn:#fbbf24;--warn2:#35280c;--bad:#ff6b7a;--bad2:#3a1520;--side:#060b16;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+/* الشريط الجانبي */
+.side{background:var(--side);color:var(--sideInk);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px 16px;color:#fff}
+.logo i{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),#ff7a18);display:grid;place-items:center;color:#0b1f3a}
+.logo b{display:block;font-size:15px;line-height:1.3}.logo small{opacity:.65;font-size:11.5px}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;cursor:pointer;border:0;background:none;color:inherit;text-align:start;width:100%;transition:.15s}
+.nav:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav.on{background:var(--pri);color:#fff;box-shadow:0 4px 14px rgba(20,87,217,.4)}
+.nav em{margin-inline-start:auto;font-style:normal;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
+.side .foot{margin-top:auto;font-size:11.5px;opacity:.6;padding:8px 10px}
+/* الواجهة */
+.main{min-width:0;padding:0 26px 40px}
+.top{display:flex;align-items:center;gap:12px;padding:18px 0;position:sticky;top:0;background:var(--bg);z-index:20}
+.top h1{margin:0;font-size:21px;flex:1}
+.top small{color:var(--mut);display:block;font-size:12.5px;font-weight:400}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;position:relative}
+.ib:hover{border-color:var(--pri);color:var(--pri)}
+.ib .dot{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--bad);color:#fff;border-radius:99px;font-size:10.5px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.card h3{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.card h3 .sp{margin-inline-start:auto;display:flex;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpi{display:flex;gap:12px;align-items:center}
+.kpi i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--pri2);color:var(--pri);flex:none}
+.kpi.ok i{background:var(--ok2);color:var(--ok)}.kpi.warn i{background:var(--warn2);color:var(--warn)}.kpi.bad i{background:var(--bad2);color:var(--bad)}
+.kpi b{font-size:21px;display:block;line-height:1.2}.kpi span{color:var(--mut);font-size:12.5px}
+.g2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.eq{grid-template-columns:1fr 1fr}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.sb{justify-content:space-between}
+.mut{color:var(--mut);font-size:12.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.pri:hover{filter:brightness(1.1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}.btn.bad{color:var(--bad)}.btn.bad:hover{border-color:var(--bad)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.ok:hover{color:#fff;filter:brightness(1.08)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri2);border-color:var(--pri)}
+input[type=range]{padding:0;accent-color:var(--pri)}
+.tb{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}.tb input,.tb select{width:auto;min-width:170px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;color:var(--mut);font-size:12.5px;text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:color-mix(in srgb,var(--bg) 60%,var(--card))}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--pri2)}
+tfoot td{font-weight:700;background:color-mix(in srgb,var(--bg) 60%,var(--card))}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:500;white-space:nowrap}
+.badge.ok{background:var(--ok2);color:var(--ok)}.badge.warn{background:var(--warn2);color:var(--warn)}.badge.bad{background:var(--bad2);color:var(--bad)}.badge.info{background:var(--pri2);color:var(--pri)}.badge.mu{background:var(--line);color:var(--mut)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;background:var(--pri)}
+.bar.ok i{background:var(--ok)}.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--pri);border-color:var(--pri);font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:26px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13.5px}
+.alert.danger{background:var(--bad2);color:var(--bad)}.alert.warn{background:var(--warn2);color:var(--warn)}.alert.info{background:var(--pri2);color:var(--pri)}
+/* الخريطة */
+.mapwrap{display:grid;grid-template-columns:minmax(300px,.85fr) 1.15fr;gap:16px}
+.mapbox{background:linear-gradient(180deg,var(--pri2),transparent);border-radius:12px;padding:6px;display:flex;justify-content:center}
+.mapbox svg{max-height:640px;width:100%}
+.gv{cursor:pointer}.gv circle.c{transition:.15s}.gv:hover circle.c{filter:brightness(1.12);transform-box:fill-box;transform-origin:center;transform:scale(1.08)}
+.gv text{fill:var(--ink);font-family:inherit}.gv text.n{fill:#fff;font-weight:700}
+.land{fill:color-mix(in srgb,var(--mut) 14%,var(--card));stroke:var(--mut);stroke-width:2;stroke-linejoin:round}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.pcard .bar{margin:8px 0}
+/* دورة المستندات */
+.stepper{display:flex;gap:0;margin:6px 0 18px;overflow-x:auto;padding-bottom:6px}
+.st{flex:1;min-width:110px;text-align:center;position:relative;font-size:12.5px;color:var(--mut)}
+.st:before{content:"";position:absolute;top:15px;inset-inline:-50% 50%;height:3px;background:var(--line)}
+.st:first-child:before{display:none}
+.st .d{width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;margin:0 auto 6px;position:relative;z-index:1;font-weight:700}
+.st.done .d{background:var(--ok);color:#fff}.st.done:before,.st.cur:before{background:var(--ok)}
+.st.cur .d{background:var(--pri);color:#fff;box-shadow:0 0 0 5px var(--pri2)}.st.cur{color:var(--ink);font-weight:600}
+.st.wait .d{background:var(--warn);color:#fff;box-shadow:0 0 0 5px var(--warn2)}
+.req{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.req:hover,.req.on{border-color:var(--pri);background:var(--pri2)}
+.log{border-inline-start:2px solid var(--line);padding-inline-start:14px;margin-inline-start:6px}
+.log div{position:relative;margin-bottom:10px;font-size:13.5px}
+.log div:before{content:"";position:absolute;inset-inline-start:-20px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+/* النوافذ */
+.ov{position:fixed;inset:0;background:rgba(5,12,25,.55);display:grid;place-items:center;z-index:100;padding:16px;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal.wide{width:min(760px,100%)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);font-size:16px}
+.mb{padding:18px 20px}.mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fld{display:block}.fld.full{grid-column:1/-1}.fld span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(470px,100%);background:var(--card);z-index:60;box-shadow:-12px 0 40px rgba(0,0,0,.25);overflow:auto;padding:22px;animation:sl .2s}
+@keyframes sl{from{transform:translateX(-30px);opacity:0}}
+.drawer h4{margin:20px 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px}.drawer h4 .btn{margin-inline-start:auto}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:13.5px}.kv span:nth-child(odd){color:var(--mut)}
+.pop{position:absolute;top:46px;inset-inline-end:0;width:min(380px,92vw);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:12px;max-height:70vh;overflow:auto;z-index:50}
+.toasts{position:fixed;bottom:18px;inset-inline-end:18px;display:flex;flex-direction:column;gap:8px;z-index:200;max-width:min(420px,92vw)}
+.toast{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--pri);border-radius:10px;padding:11px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;animation:sl .25s}
+.toast.danger{border-inline-start-color:var(--bad)}.toast.warn{border-inline-start-color:var(--warn)}.toast.ok{border-inline-start-color:var(--ok)}
+.toast button{margin-inline-start:auto;border:0;background:none;cursor:pointer;color:var(--mut)}
+.verdict{border-radius:12px;padding:14px;font-weight:600;margin-bottom:12px}
+.verdict.ok{background:var(--ok2);color:var(--ok)}.verdict.warn{background:var(--warn2);color:var(--warn)}.verdict.bad{background:var(--bad2);color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.rep h2{margin:22px 0 8px;font-size:16px;border-inline-start:4px solid var(--acc);padding-inline-start:10px}
+.rep .hd{display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;text-align:center}.sign div{border-top:1px solid var(--ink);padding-top:6px;font-size:13px}
+@media(max-width:1000px){.g2,.g3,.mapwrap,.eq{grid-template-columns:1fr}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.logo,.side .foot{display:none}.nav{width:auto;white-space:nowrap}.main{padding:0 14px 30px}.grid2{grid-template-columns:1fr}}
+@media print{.side,.top,.tabs,.no-print,.toasts,.drawer{display:none!important}.app{display:block}.main{padding:0}body{background:#fff;color:#000}.card{box-shadow:none;border:0;padding:0}:root{--card:#fff;--ink:#000;--line:#bbb;--bg:#fff}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="top">
+      <h1 id="ttl"></h1>
+      <div style="position:relative">
+        <button class="ib" data-act="bell" title="التنبيهات" id="bellBtn"></button>
+        <div class="pop" id="pop" hidden></div>
+      </div>
+      <button class="ib" data-act="theme" title="الوضع الليلي/النهاري" id="themeBtn"></button>
+      <button class="ib" data-act="settings" title="الإعدادات والنسخ الاحتياطي" id="setBtn"></button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="importFile" accept=".json" hidden>
+
+<script>
+"use strict";
+/* ============================================================
+   منصة إدارة شركة الكهرباء — ملف واحد (HTML/CSS/JS) بدون مكتبات خارجية
+   البيانات تُحفظ في المتصفح (localStorage) مع نسخ احتياطي JSON
+   ============================================================ */
+
+/* ---------- أدوات عامة ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=(n,d=0)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const M=n=>fmt(n,0)+' ر.ع';          // مبالغ كبيرة
+const M3=n=>fmt(n,3)+' ر.ع';         // مبالغ تفصيلية (بيسة)
+const todayStr=()=>new Date().toISOString().slice(0,10);
+const daysTo=d=>Math.ceil((new Date(d)-new Date(todayStr()))/864e5);
+const dt=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
+const K=n=>n>=1000?(Math.round(n/100)/10)+'k':String(Math.round(n));
+const PAL=['#1457d9','#f5a524','#0f9d6a','#8b5cf6','#06b6d4','#d62839'];
+
+/* ---------- الأيقونات (Feather-style مضمّنة) ---------- */
+const IC={
+home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+map:'<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+box:'<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+print:'<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+check:'<polyline points="20 6 9 17 4 12"/>',
+dollar:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+warn:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${IC[n]||''}</svg>`;
+
+/* ---------- المحافظات والولايات (الإحداثيات تقريبية للعرض التخطيطي) ---------- */
+const GOVS=[
+{n:'مسقط',lon:58.5,lat:23.6,w:['مسقط','مطرح','بوشر','السيب','العامرات','قريات']},
+{n:'ظفار',lon:54.3,lat:17.4,w:['صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','مقشن','سدح']},
+{n:'مسندم',lon:56.3,lat:26.0,w:['خصب','بخاء','دبا','مدحاء']},
+{n:'البريمي',lon:55.8,lat:24.3,w:['البريمي','محضة','السنينة']},
+{n:'شمال الباطنة',lon:56.8,lat:24.4,w:['صحار','شناص','لوى','صحم','الخابورة','السويق']},
+{n:'جنوب الباطنة',lon:57.5,lat:23.8,w:['الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة']},
+{n:'الظاهرة',lon:56.2,lat:23.1,w:['عبري','ينقل','ضنك']},
+{n:'الداخلية',lon:57.6,lat:22.9,w:['نزوى','سمائل','بهلاء','أدم','الحمراء','منح','إزكي','بدبد']},
+{n:'شمال الشرقية',lon:58.6,lat:22.5,w:['إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين']},
+{n:'جنوب الشرقية',lon:59.4,lat:22.4,w:['صور','جعلان بني بو علي','جعلان بني بو حسن','مصيرة','الكامل والوافي']},
+{n:'الوسطى',lon:56.8,lat:20.0,w:['هيما','محوت','الدقم','الجازر']}
+];
+// مخطط تقريبي لحدود السلطنة (lon,lat) — للتوضيح فقط وليس للقياس
+const OUT=[[56.37,24.97],[56.75,24.37],[57.43,23.85],[58.59,23.62],[58.9,23.27],[59.52,22.57],[59.8,22.5],[59.2,21.4],[58.7,20.6],[58.1,20.1],[57.8,19.0],[56.2,17.95],[55.3,17.4],[54.1,17.0],[53.3,16.7],[52.2,16.65],[52.0,19.0],[55.0,20.0],[55.67,22.0],[55.2,22.7],[55.3,23.3],[55.8,24.25],[56.05,24.7]];
+const MUS=[[56.0,26.05],[56.35,26.4],[56.55,26.1],[56.4,25.7],[56.15,25.6],[56.0,25.8]];
+const MX=lon=>(lon-51.5)*100, MY=lat=>(26.8-lat)*100;
+const STAGES=['القسم الطالب','المشتريات','الشؤون المالية','المدير العام','أمر الشراء'];
+const DEPTS=['الهندسة','الشبكات','المشتريات','الشؤون المالية','الموارد البشرية','السلامة','المخازن'];
+const CATS=['مواد','عمالة','معدات','مقاولو الباطن','أخرى'];
+
+/* ---------- البيانات التجريبية ---------- */
+function seed(){
+  const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+  const H=h=>Date.now()-h*36e5;
+  const projects=[
+   {id:'P1',name:'محطة فرعية 33/11 ك.ف',gov:'شمال الباطنة',wil:'صحار',budget:480000,progress:62,start:D(-200),end:D(90)},
+   {id:'P2',name:'تمديد شبكة جهد متوسط',gov:'الداخلية',wil:'نزوى',budget:220000,progress:85,start:D(-160),end:D(30)},
+   {id:'P3',name:'إنارة الطرق الرئيسية',gov:'ظفار',wil:'صلالة',budget:150000,progress:40,start:D(-120),end:D(60)},
+   {id:'P4',name:'تحديث محولات التوزيع',gov:'مسقط',wil:'السيب',budget:310000,progress:25,start:D(-60),end:D(150)},
+   {id:'P5',name:'ربط كهربائي لقرى الجبل',gov:'مسندم',wil:'خصب',budget:95000,progress:55,start:D(-90),end:D(40)},
+   {id:'P6',name:'محطة طاقة شمسية صغيرة',gov:'الوسطى',wil:'الدقم',budget:600000,progress:15,start:D(-45),end:D(260)},
+   {id:'P7',name:'شبكة توزيع سكنية',gov:'جنوب الشرقية',wil:'صور',budget:260000,progress:100,start:D(-300),end:D(-20)}
+  ];
+  const spent={P1:330000,P2:176000,P3:168000,P4:70000,P5:61000,P6:82000,P7:251000};
+  const shares=[.45,.25,.15,.1,.05];const expenses=[];
+  projects.forEach((p,pi)=>{let rem=spent[p.id];shares.forEach((s,i)=>{const a=i===4?rem:Math.round(spent[p.id]*s);rem-=a;
+    expenses.push({id:uid(),projectId:p.id,cat:CATS[i],amount:a,desc:'دفعة '+CATS[i],date:D(-(140-i*24-pi*3))})})});
+  const employees=[
+   {id:'E1',name:'سالم بن خالد البلوشي',title:'مهندس شبكات أول',dept:'الشبكات',qual:'بكالوريوس هندسة كهربائية',hired:'2016-03-01',phone:'9000 1111',
+    docs:[{id:uid(),type:'بطاقة شخصية',no:'—',expiry:D(400)},{id:uid(),type:'رخصة مزاولة المهنة',no:'ENG-4471',expiry:D(35)}],
+    training:[{id:uid(),course:'السلامة في المحطات الفرعية',hours:16,date:D(-120),provider:'معهد الطاقة'},{id:uid(),course:'إدارة المشاريع PMP',hours:35,date:D(-300),provider:'PMI'}]},
+   {id:'E2',name:'فاطمة بنت أحمد الهنائية',title:'محاسب مالي',dept:'الشؤون المالية',qual:'بكالوريوس محاسبة',hired:'2019-09-15',phone:'9000 2222',
+    docs:[{id:uid(),type:'بطاقة شخصية',no:'—',expiry:D(210)},{id:uid(),type:'جواز سفر',no:'—',expiry:D(-12)}],
+    training:[{id:uid(),course:'التحليل المالي للمشاريع',hours:24,date:D(-80),provider:'جامعة السلطان قابوس'}]},
+   {id:'E3',name:'محمد بن سعيد الريامي',title:'مشرف مشتريات',dept:'المشتريات',qual:'دبلوم إدارة مشتريات',hired:'2014-01-10',phone:'9000 3333',
+    docs:[{id:uid(),type:'بطاقة شخصية',no:'—',expiry:D(300)},{id:uid(),type:'رخصة قيادة',no:'—',expiry:D(50)}],
+    training:[{id:uid(),course:'إدارة العقود والمناقصات',hours:20,date:D(-200),provider:'مجلس المناقصات'}]},
+   {id:'E4',name:'علي بن ناصر الحارثي',title:'فني كهرباء',dept:'الشبكات',qual:'دبلوم كهرباء قوى',hired:'2021-06-01',phone:'9000 4444',
+    docs:[{id:uid(),type:'شهادة السلامة',no:'SAF-221',expiry:D(18)}],training:[{id:uid(),course:'العمل على الجهد العالي',hours:40,date:D(-40),provider:'معهد الطاقة'}]},
+   {id:'E5',name:'مريم بنت حمد الكلباني',title:'أخصائي موارد بشرية',dept:'الموارد البشرية',qual:'بكالوريوس إدارة أعمال',hired:'2018-02-20',phone:'9000 5555',
+    docs:[{id:uid(),type:'بطاقة شخصية',no:'—',expiry:D(500)}],training:[]},
+   {id:'E6',name:'يوسف بن راشد الشكيلي',title:'مهندس مشاريع',dept:'الهندسة',qual:'ماجستير هندسة قوى',hired:'2015-11-05',phone:'9000 6666',
+    docs:[{id:uid(),type:'رخصة مزاولة المهنة',no:'ENG-3320',expiry:D(160)}],training:[{id:uid(),course:'تقدير تكاليف المشاريع',hours:18,date:D(-90),provider:'الجمعية الهندسية'}]},
+   {id:'E7',name:'خلود بنت سليمان المعمرية',title:'مسؤول سلامة',dept:'السلامة',qual:'بكالوريوس صحة وسلامة مهنية',hired:'2020-08-12',phone:'9000 7777',
+    docs:[{id:uid(),type:'شهادة NEBOSH',no:'NB-5521',expiry:D(280)}],training:[{id:uid(),course:'الإسعافات الأولية المتقدمة',hours:12,date:D(-60),provider:'الهلال الأحمر'}]},
+   {id:'E8',name:'حمد بن عبدالله السيابي',title:'أمين مخزن',dept:'المخازن',qual:'دبلوم لوجستيات',hired:'2017-05-30',phone:'9000 8888',
+    docs:[{id:uid(),type:'بطاقة شخصية',no:'—',expiry:D(55)}],training:[]}
+  ];
+  const items=[
+   {id:'I1',code:'CB-240',name:'كابل نحاسي 240 مم²',cat:'كابلات',unit:'متر',qty:1200,min:500,cost:14.5},
+   {id:'I2',code:'TR-500',name:'محول توزيع 500 ك.ف.أ',cat:'محولات',unit:'وحدة',qty:6,min:3,cost:5200},
+   {id:'I3',code:'IN-33',name:'عازل خزفي 33 ك.ف',cat:'عوازل',unit:'قطعة',qty:240,min:100,cost:18},
+   {id:'I4',code:'CBR-11',name:'قاطع دائرة 11 ك.ف',cat:'قواطع',unit:'وحدة',qty:4,min:5,cost:950},
+   {id:'I5',code:'PL-12',name:'عمود خرساني 12 متر',cat:'أعمدة',unit:'قطعة',qty:80,min:40,cost:310},
+   {id:'I6',code:'LED-150',name:'مصباح LED للطرق 150W',cat:'إنارة',unit:'قطعة',qty:35,min:60,cost:75},
+   {id:'I7',code:'SW-33',name:'مفتاح فصل 33 ك.ف',cat:'قواطع',unit:'وحدة',qty:12,min:4,cost:1200},
+   {id:'I8',code:'GR-WR',name:'سلك تأريض نحاسي',cat:'كابلات',unit:'متر',qty:3000,min:1000,cost:3.2},
+   {id:'I9',code:'GL-1K',name:'قفازات عزل 1000 فولت',cat:'سلامة',unit:'زوج',qty:0,min:20,cost:22}
+  ];
+  const moves=[
+   {id:uid(),itemId:'I1',type:'in',qty:800,projectId:'',ref:'أمر شراء 2025/118',date:D(-70)},
+   {id:uid(),itemId:'I2',type:'out',qty:2,projectId:'P4',ref:'صرف للمشروع',date:D(-30)},
+   {id:uid(),itemId:'I6',type:'out',qty:25,projectId:'P3',ref:'صرف للمشروع',date:D(-14)},
+   {id:uid(),itemId:'I9',type:'out',qty:30,projectId:'',ref:'تسليم فرق الصيانة',date:D(-9)}
+  ];
+  const mkLog=(...a)=>a.map(([h,text])=>({t:H(h),text}));
+  const requests=[
+   {id:'R1',title:'توريد 4 محولات توزيع 500 ك.ف.أ',projectId:'P4',amount:20800,requester:'يوسف الشكيلي',dept:'الهندسة',stage:1,received:false,state:'open',since:H(30),
+    log:mkLog([52,'أُنشئ الطلب من قسم الهندسة'],[30,'اعتُمد وأُحيل إلى المشتريات — بانتظار تأكيد الاستلام'])},
+   {id:'R2',title:'عروض أسعار كابلات 240 مم² (2000 م)',projectId:'P1',amount:29000,requester:'سالم البلوشي',dept:'الشبكات',stage:2,received:true,state:'open',since:H(20),
+    log:mkLog([80,'أُنشئ الطلب'],[60,'اعتُمد وأُحيل إلى المشتريات'],[58,'أكّدت المشتريات الاستلام'],[22,'تم تقييم 3 عروض وأُحيل إلى المالية'],[20,'أكدت الشؤون المالية الاستلام'])},
+   {id:'R3',title:'توريد مصابيح LED للطرق (200 قطعة)',projectId:'P3',amount:15000,requester:'علي الحارثي',dept:'الشبكات',stage:0,received:true,state:'open',since:H(3),log:mkLog([3,'أُنشئ الطلب'])},
+   {id:'R4',title:'عقد صيانة المركبات السنوي',projectId:'',amount:42000,requester:'محمد الريامي',dept:'المشتريات',stage:3,received:false,state:'open',since:H(4),
+    log:mkLog([100,'أُنشئ الطلب'],[40,'اعتمدت المالية الميزانية'],[4,'أُحيل إلى المدير العام — بانتظار تأكيد الاستلام'])},
+   {id:'R5',title:'شراء مولدات احتياطية (2)',projectId:'P6',amount:36000,requester:'يوسف الشكيلي',dept:'الهندسة',stage:4,received:true,state:'done',since:H(200),
+    log:mkLog([300,'أُنشئ الطلب'],[250,'اعتُمد من المشتريات'],[230,'اعتُمد من المالية'],[210,'اعتمد المدير العام'],[200,'صدر أمر الشراء وأُغلق الطلب'])}
+  ];
+  const tenders=[{id:uid(),name:'مناقصة تمديد شبكة — الرستاق',value:350000,materials:140000,labor:60000,equipment:30000,sub:40000,ovh:8,cont:5,months:8,rate:6,bond:5,target:12,date:D(-10)}];
+  return {company:'شركة الكهرباء',theme:'light',employees,projects,expenses,items,moves,requests,tenders};
+}
+
+/* ---------- التخزين ---------- */
+const KEY='electric.platform.v1';
+let DB=(()=>{try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.projects)return o}}catch(e){}return seed()})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const UI={view:'dash',hrQ:'',hrDept:'',hrSel:null,gov:null,reqSel:'R1',reqF:'all',finTab:'budget',expProj:'',tender:null};
+UI.tender={name:'',value:350000,materials:140000,labor:60000,equipment:30000,sub:40000,ovh:8,cont:5,months:8,rate:6,bond:5,target:12};
+
+/* ---------- حسابات مشتركة ---------- */
+const proj=id=>DB.projects.find(p=>p.id===id);
+const projName=id=>proj(id)?.name||'—';
+const spentOf=id=>DB.expenses.filter(e=>e.projectId===id).reduce((a,e)=>a+e.amount,0);
+// مقارنة الفعلي بالمقدّر: المقدّر = الميزانية × نسبة الإنجاز
+function projInfo(p){
+  const spent=spentOf(p.id),est=p.budget*p.progress/100,usage=p.budget?spent/p.budget:0,variance=spent-est;
+  let level='ok',msg='ضمن الميزانية والتقدير';
+  if(spent>p.budget){level='danger';msg=`تجاوز الميزانية بمقدار ${M(spent-p.budget)} (${fmt(usage*100,0)}%)`}
+  else if(p.progress<100&&spent>est*1.10&&spent>0){level='warn';msg=`الصرف أعلى من المقدّر حسب الإنجاز بمقدار ${M(variance)}`}
+  else if(usage>=.85&&p.progress<100){level='warn';msg=`اقتراب من سقف الميزانية (${fmt(usage*100,0)}%)`}
+  return {spent,est,usage,variance,level,msg};
+}
+const lvRank=l=>({ok:0,warn:1,danger:2}[l]);
+const lvCls=l=>l==='danger'?'bad':l==='warn'?'warn':'ok';
+const lvTxt=l=>l==='danger'?'تجاوز':l==='warn'?'تحذير':'سليم';
+const docState=d=>{const n=daysTo(d.expiry);return n<0?['bad','منتهية منذ '+(-n)+' يوم']:n<=60?['warn','تنتهي خلال '+n+' يوم']:['ok','سارية']};
+const empDocLevel=e=>{let r='ok';e.docs.forEach(d=>{const s=docState(d)[0];if(s==='bad')r='bad';else if(s==='warn'&&r!=='bad')r='warn'});return r};
+const stockLv=i=>i.qty<=0?'bad':i.qty<=i.min?'warn':'ok';
+const OVERDUE_H=24;
+const overdue=r=>r.state==='open'&&!r.received&&Date.now()-r.since>OVERDUE_H*36e5;
+
+function getAlerts(){
+  const a=[];
+  DB.projects.forEach(p=>{const i=projInfo(p);if(i.level!=='ok')a.push({lv:i.level,t:`${p.name}: ${i.msg}`,v:'fin'})});
+  DB.items.forEach(it=>{if(it.qty<=0)a.push({lv:'danger',t:`نفاد المخزون: ${it.name}`,v:'inv'});else if(it.qty<=it.min)a.push({lv:'warn',t:`انخفاض الرصيد: ${it.name} (${fmt(it.qty)} ${it.unit} — الحد الأدنى ${fmt(it.min)})`,v:'inv'})});
+  DB.employees.forEach(e=>e.docs.forEach(d=>{const [s,tx]=docState(d);if(s!=='ok')a.push({lv:s==='bad'?'danger':'warn',t:`${e.name}: ${d.type} ${tx}`,v:'hr'})}));
+  DB.requests.forEach(r=>{if(overdue(r))a.push({lv:'warn',t:`طلب «${r.title}» لم يُؤكَّد استلامه في «${STAGES[r.stage]}» منذ ${Math.floor((Date.now()-r.since)/36e5)} ساعة`,v:'wf'})});
+  return a.sort((x,y)=>lvRank(y.lv)-lvRank(x.lv));
+}
+
+/* ---------- مكوّنات واجهة ---------- */
+function toast(msg,lv='info',ms=5000){
+  const t=document.createElement('div');t.className='toast '+lv;
+  t.innerHTML=`<span>${lv==='danger'||lv==='warn'?ic('warn'):ic('check')}</span><div>${esc(msg)}</div><button aria-label="إغلاق">${ic('x',16)}</button>`;
+  $('#toasts').appendChild(t);const rm=()=>t.remove();t.querySelector('button').onclick=rm;setTimeout(rm,lv==='danger'?ms*2:ms);
+}
+function fieldHtml(x){
+  const v=x.value??'';let c;
+  if(x.type==='select')c=`<select name="${x.k}" ${x.req?'required':''}>${x.options.map(o=>`<option value="${esc(o.v)}" ${String(o.v)===String(v)?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
+  else if(x.type==='textarea')c=`<textarea name="${x.k}" rows="3" ${x.req?'required':''}>${esc(v)}</textarea>`;
+  else c=`<input name="${x.k}" type="${x.type||'text'}" value="${esc(v)}" ${x.req?'required':''} ${x.type==='number'?'step="any" min="'+(x.min??0)+'"':''} ${x.ph?'placeholder="'+esc(x.ph)+'"':''}>`;
+  return `<label class="fld ${x.full?'full':''}"><span>${esc(x.label)}${x.req?' *':''}</span>${c}</label>`;
+}
+function formModal({title,fields,submit='حفظ',onSubmit,wide,after,intro}){
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<form class="modal ${wide?'wide':''}"><div class="mh"><b>${esc(title)}</b><button type="button" class="ib" data-close>${ic('x')}</button></div>
+  <div class="mb">${intro?`<p class="mut" style="margin-top:0">${esc(intro)}</p>`:''}<div class="grid2">${fields.map(fieldHtml).join('')}</div></div>
+  <div class="mf"><button class="btn pri">${esc(submit)}</button><button type="button" class="btn" data-close>إلغاء</button></div></form>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove()});
+  ov.addEventListener('click',e=>{if(e.target.closest('[data-close]'))ov.remove()});
+  const f=ov.querySelector('form');
+  f.addEventListener('submit',e=>{e.preventDefault();const v={};fields.forEach(x=>{let val=f.elements[x.k].value;if(x.type==='number')val=parseFloat(val)||0;else val=val.trim();v[x.k]=val});if(onSubmit(v)!==false)ov.remove()});
+  if(after)after(f);
+  const first=f.querySelector('input,select,textarea');first&&first.focus();
+}
+function confirmBox(msg){return window.confirm(msg)}
+
+/* ---------- الرسوم البيانية (SVG بدون مكتبات) ---------- */
+function barsSvg(rows,names,colors){
+  const W=720,H=270,pl=46,pb=52,pt=12,pr=8,ph=H-pb-pt;
+  const mx=Math.max(1,...rows.flatMap(r=>r.vals))*1.1,gw=(W-pl-pr)/Math.max(1,rows.length),bw=Math.min(24,(gw-12)/names.length);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr" role="img">`;
+  for(let i=0;i<=4;i++){const y=pt+ph-ph*i/4;s+=`<line x1="${pr}" x2="${W-pl}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${W-pl+6}" y="${y+4}" font-size="11" fill="var(--mut)">${K(mx*i/4)}</text>`}
+  rows.forEach((r,i)=>{
+    const gx=W-pl-gw*(i+1)+(gw-bw*names.length)/2;
+    r.vals.forEach((v,j)=>{const h=ph*v/mx;s+=`<rect x="${gx+bw*(names.length-1-j)}" y="${pt+ph-h}" width="${bw-2}" height="${h}" rx="3" fill="${colors[j]}"><title>${esc(r.label)} — ${names[j]}: ${M(v)}</title></rect>`});
+    const lb=r.label.length>13?r.label.slice(0,12)+'…':r.label;
+    s+=`<text x="${W-pl-gw*i-gw/2}" y="${H-pb+18}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lb)}</text>`;
+  });
+  s+='</svg>';
+  return s+`<div class="legend">${names.map((n,i)=>`<span><i style="background:${colors[i]}"></i>${n}</span>`).join('')}</div>`;
+}
+function donutSvg(items){
+  const tot=items.reduce((a,i)=>a+i.v,0)||1,R=62,C=2*Math.PI*R;let off=0;
+  let s=`<svg viewBox="0 0 170 170" style="width:170px;height:170px;flex:none"><g transform="rotate(-90 85 85)"><circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--line)" stroke-width="26"/>`;
+  items.forEach((it,i)=>{const l=C*it.v/tot;s+=`<circle cx="85" cy="85" r="${R}" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="26" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}"><title>${esc(it.l)}: ${M(it.v)}</title></circle>`;off+=l});
+  s+=`</g><text x="85" y="82" text-anchor="middle" font-size="11" fill="var(--mut)">الإجمالي</text><text x="85" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${K(tot)}</text></svg>`;
+  return `<div class="row" style="flex-wrap:nowrap">${s}<div style="flex:1">${items.map((it,i)=>`<div class="row sb" style="margin:4px 0;font-size:13px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${PAL[i%PAL.length]};margin-inline-end:6px"></i>${esc(it.l)}</span><b class="num">${fmt(it.v/tot*100,0)}%</b></div>`).join('')}</div></div>`;
+}
+const bar=(pct,cls='')=>`<div class="bar ${cls}"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div>`;
+const kpi=(icon,val,lbl,cls='')=>`<div class="card kpi ${cls}"><i>${ic(icon,22)}</i><div><b>${val}</b><span>${lbl}</span></div></div>`;
+
+/* ============================================================
+   الشاشات
+   ============================================================ */
+const VIEWS={};
+const TITLES={dash:['لوحة القيادة','نظرة شاملة على الأداء المالي والتشغيلي'],hr:['الموارد البشرية','ملفات الموظفين ومؤهلاتهم ووثائقهم وسجل التدريب'],
+ prj:['إدارة المشاريع','خريطة المحافظات والولايات ونسب الإنجاز'],wf:['الدورة المستندية','مسار اعتماد الكوتيشن بين الأقسام'],
+ inv:['المخزون','جرد فوري لحركة دخول وخروج الأدوات والأرصدة'],fin:['التحليل المالي','الميزانيات، المصاريف، دراسة جدوى المناقصات والتقارير']};
+
+/* ---------- لوحة القيادة ---------- */
+VIEWS.dash=()=>{
+  const al=getAlerts(),tb=DB.projects.reduce((a,p)=>a+p.budget,0),ts=DB.expenses.reduce((a,e)=>a+e.amount,0);
+  const act=DB.projects.filter(p=>p.progress<100),avg=act.length?act.reduce((a,p)=>a+p.progress,0)/act.length:0;
+  const open=DB.requests.filter(r=>r.state==='open'),low=DB.items.filter(i=>stockLv(i)!=='ok').length;
+  const cat=CATS.map(c=>({l:c,v:DB.expenses.filter(e=>e.cat===c).reduce((a,e)=>a+e.amount,0)})).filter(x=>x.v>0);
+  const cnt=STAGES.map((s,i)=>open.filter(r=>r.stage===i).length),mxc=Math.max(1,...cnt);
+  return `<div class="kpis">
+   ${kpi('users',DB.employees.length,'موظف')}
+   ${kpi('map',act.length,`مشروع جارٍ — متوسط الإنجاز ${fmt(avg,0)}%`)}
+   ${kpi('dollar',fmt(ts/tb*100,0)+'%','من الميزانيات صُرف',ts>tb?'bad':ts/tb>.8?'warn':'ok')}
+   ${kpi('file',open.length,'طلب مفتوح'+(DB.requests.filter(overdue).length?` — ${DB.requests.filter(overdue).length} متأخر`:''),DB.requests.some(overdue)?'warn':'')}
+   ${kpi('box',low,'صنف منخفض/نافد',low?'bad':'ok')}
+  </div>
+  <div class="g2"><div class="card"><h3>${ic('chart')} الميزانية مقابل المقدّر والفعلي لكل مشروع</h3>
+    ${barsSvg(DB.projects.map(p=>{const i=projInfo(p);return {label:p.name,vals:[p.budget,i.est,i.spent]}}),['الميزانية','المقدّر حسب الإنجاز','الفعلي'],['#9fb6e8','#f5a524','#1457d9'])}</div>
+   <div class="card"><h3>${ic('bell')} التنبيهات <span class="sp"><span class="badge ${al.some(a=>a.lv==='danger')?'bad':al.length?'warn':'ok'}">${al.length}</span></span></h3>
+    <div style="max-height:300px;overflow:auto">${al.length?al.slice(0,8).map(alertRow).join(''):'<div class="empty">لا توجد تنبيهات 🎉</div>'}</div></div></div>
+  <div class="g3">
+   <div class="card"><h3>المصاريف حسب البند</h3>${donutSvg(cat)}</div>
+   <div class="card"><h3>مسار الطلبات المفتوحة</h3>${STAGES.map((s,i)=>`<div style="margin:9px 0"><div class="row sb mut"><span>${s}</span><b>${cnt[i]}</b></div>${bar(cnt[i]/mxc*100)}</div>`).join('')}</div>
+   <div class="card"><h3>إنجاز المشاريع</h3>${DB.projects.map(p=>`<div style="margin:9px 0"><div class="row sb" style="font-size:13px"><span>${esc(p.name)}</span><b>${p.progress}%</b></div>${bar(p.progress,p.progress===100?'ok':'')}</div>`).join('')}</div>
+  </div>`;
+};
+const alertRow=a=>`<div class="alert ${a.lv}" data-act="nav" data-id="${a.v}">${ic(a.lv==='danger'?'warn':'bell')}<span>${esc(a.t)}</span></div>`;
+
+/* ---------- الموارد البشرية ---------- */
+function hrRows(){
+  const q=UI.hrQ.trim(),d=UI.hrDept;
+  const list=DB.employees.filter(e=>(!d||e.dept===d)&&(!q||(e.name+e.title+e.qual+e.dept).includes(q)));
+  if(!list.length)return `<tr><td colspan="6" class="empty">لا توجد نتائج</td></tr>`;
+  return list.map(e=>{const l=empDocLevel(e),hrs=e.training.reduce((a,t)=>a+t.hours,0);
+    return `<tr class="cl" data-act="hrOpen" data-id="${e.id}"><td><b>${esc(e.name)}</b><div class="mut">${esc(e.title)}</div></td><td>${esc(e.dept)}</td><td>${esc(e.qual)}</td><td class="num">${esc(e.hired)}</td>
+    <td><span class="badge ${l}">${l==='ok'?'الوثائق سارية':l==='warn'?'وثيقة تقترب من الانتهاء':'وثيقة منتهية'}</span></td><td class="num">${hrs} ساعة</td></tr>`}).join('');
+}
+VIEWS.hr=()=>{
+  const exp=DB.employees.reduce((a,e)=>a+e.docs.filter(d=>docState(d)[0]!=='ok').length,0),hrs=DB.employees.reduce((a,e)=>a+e.training.reduce((x,t)=>x+t.hours,0),0);
+  return `<div class="kpis">${kpi('users',DB.employees.length,'إجمالي الموظفين')}${kpi('warn',exp,'وثيقة منتهية أو تقترب من الانتهاء (60 يوماً)',exp?'warn':'ok')}${kpi('brief',hrs,'ساعة تدريب مسجّلة')}${kpi('file',[...new Set(DB.employees.map(e=>e.dept))].length,'قسم')}</div>
+  <div class="card"><div class="tb"><input placeholder="بحث بالاسم أو المسمى أو المؤهل…" value="${esc(UI.hrQ)}" data-in="hrq">
+  <select data-in="hrdept"><option value="">كل الأقسام</option>${DEPTS.map(d=>`<option ${UI.hrDept===d?'selected':''}>${d}</option>`).join('')}</select>
+  <button class="btn pri" data-act="hrAdd" style="margin-inline-start:auto">${ic('plus')} موظف جديد</button></div>
+  <div class="tw"><table><thead><tr><th>الموظف</th><th>القسم</th><th>المؤهل</th><th>تاريخ التعيين</th><th>حالة الوثائق</th><th>التدريب</th></tr></thead><tbody id="hrBody">${hrRows()}</tbody></table></div></div>
+  ${UI.hrSel?hrDrawer(UI.hrSel):''}`;
+};
+function hrDrawer(id){
+  const e=DB.employees.find(x=>x.id===id);if(!e)return '';
+  return `<aside class="drawer"><div class="row sb"><h2 style="margin:0">${esc(e.name)}</h2><button class="ib" data-act="hrClose">${ic('x')}</button></div>
+  <div class="mut">${esc(e.title)} — ${esc(e.dept)}</div>
+  <div class="row" style="margin:12px 0"><button class="btn sm" data-act="hrEdit" data-id="${e.id}">${ic('edit',15)} تعديل البيانات</button><button class="btn sm bad" data-act="hrDel" data-id="${e.id}">${ic('trash',15)} حذف</button></div>
+  <h4>البيانات الأساسية</h4><div class="kv"><span>المؤهل</span><span>${esc(e.qual)}</span><span>تاريخ التعيين</span><span>${esc(e.hired)}</span><span>الهاتف</span><span>${esc(e.phone||'—')}</span><span>الرقم الوظيفي</span><span>${esc(e.id)}</span></div>
+  <h4>الوثائق الرسمية <button class="btn sm" data-act="docAdd" data-id="${e.id}">${ic('plus',15)} إضافة</button></h4>
+  ${e.docs.length?e.docs.map(d=>{const [s,tx]=docState(d);return `<div class="row sb" style="padding:7px 0;border-bottom:1px solid var(--line)"><div><b>${esc(d.type)}</b><div class="mut">رقم: ${esc(d.no||'—')} — ينتهي ${esc(d.expiry)}</div></div><div class="row"><span class="badge ${s}">${tx}</span><button class="ib" style="width:30px;height:30px" data-act="docDel" data-id="${e.id}" data-x="${d.id}">${ic('trash',15)}</button></div></div>`}).join(''):'<div class="mut">لا توجد وثائق</div>'}
+  <h4>سجل التدريب <button class="btn sm" data-act="trAdd" data-id="${e.id}">${ic('plus',15)} إضافة</button></h4>
+  ${e.training.length?e.training.map(t=>`<div class="row sb" style="padding:7px 0;border-bottom:1px solid var(--line)"><div><b>${esc(t.course)}</b><div class="mut">${esc(t.provider||'')} — ${esc(t.date)}</div></div><div class="row"><span class="badge info">${t.hours} ساعة</span><button class="ib" style="width:30px;height:30px" data-act="trDel" data-id="${e.id}" data-x="${t.id}">${ic('trash',15)}</button></div></div>`).join(''):'<div class="mut">لا يوجد تدريب مسجّل</div>'}
+  </aside>`;
+}
+const empFields=e=>[{k:'name',label:'الاسم الكامل',req:1,value:e?.name,full:1},{k:'title',label:'المسمى الوظيفي',req:1,value:e?.title},
+  {k:'dept',label:'القسم',type:'select',options:DEPTS.map(d=>({v:d,l:d})),value:e?.dept},{k:'qual',label:'المؤهل العلمي',value:e?.qual},
+  {k:'hired',label:'تاريخ التعيين',type:'date',value:e?.hired||todayStr()},{k:'phone',label:'الهاتف',value:e?.phone}];
+
+/* ---------- المشاريع والخريطة ---------- */
+function mapSvg(){
+  const pts=a=>a.map(([lo,la])=>MX(lo)+','+MY(la)).join(' ');
+  let s=`<svg viewBox="0 0 900 1050" role="img" aria-label="خريطة تخطيطية لمحافظات السلطنة"><polygon class="land" points="${pts(OUT)}"/><polygon class="land" points="${pts(MUS)}"/>`;
+  GOVS.forEach(g=>{
+    const ps=DB.projects.filter(p=>p.gov===g.n),n=ps.length,avg=n?ps.reduce((a,p)=>a+p.progress,0)/n:0,bad=ps.some(p=>projInfo(p).level==='danger'),warn=ps.some(p=>projInfo(p).level==='warn');
+    const col=!n?'#94a3b8':avg>=80?'#0f9d6a':avg>=40?'#1457d9':'#f5a524',r=n?24+Math.min(n,3)*4:15,x=MX(g.lon),y=MY(g.lat),sel=UI.gov===g.n;
+    s+=`<g class="gv" data-act="govSel" data-id="${esc(g.n)}"><title>${esc(g.n)} — ${n} مشروع${n?` — متوسط الإنجاز ${fmt(avg,0)}%`:''}</title>
+    ${sel?`<circle cx="${x}" cy="${y}" r="${r+9}" fill="none" stroke="var(--acc)" stroke-width="5"/>`:''}
+    <circle class="c" cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${bad?'#d62839':warn?'#d97706':'#fff'}" stroke-width="${bad||warn?6:3}"/>
+    <text class="n" x="${x}" y="${y+7}" text-anchor="middle" font-size="22">${n||''}</text>
+    <text x="${x}" y="${y+r+22}" text-anchor="middle" font-size="19" font-weight="600">${esc(g.n)}</text></g>`;
+  });
+  return s+'</svg>';
+}
+function projCard(p){
+  const i=projInfo(p),late=p.progress<100&&p.end&&daysTo(p.end)<0,st=p.progress>=100?['ok','مكتمل']:late?['bad','متأخر']:p.progress===0?['mu','لم يبدأ']:['info','قيد التنفيذ'];
+  return `<div class="pcard"><div class="row sb"><b>${esc(p.name)}</b><span class="badge ${st[0]}">${st[1]}</span></div>
+  <div class="mut">${esc(p.gov)} — ولاية ${esc(p.wil)} • ينتهي ${esc(p.end||'—')}</div>
+  ${bar(p.progress,p.progress>=100?'ok':'')}
+  <div class="row"><input type="range" min="0" max="100" step="5" value="${p.progress}" data-in="prog" data-id="${p.id}" style="flex:1" aria-label="نسبة الإنجاز"><b class="num" id="pg${p.id}">${p.progress}%</b></div>
+  <div class="row sb" style="margin-top:6px"><span class="mut">الميزانية ${M(p.budget)} • الفعلي ${M(i.spent)}</span><span class="badge ${lvCls(i.level)}">${lvTxt(i.level)}</span></div>
+  ${i.level!=='ok'?`<div class="mut" style="color:var(--${i.level==='danger'?'bad':'warn'})">${esc(i.msg)}</div>`:''}
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="projEdit" data-id="${p.id}">${ic('edit',15)} تعديل</button><button class="btn sm bad" data-act="projDel" data-id="${p.id}">${ic('trash',15)} حذف</button></div></div>`;
+}
+VIEWS.prj=()=>{
+  const list=DB.projects.filter(p=>!UI.gov||p.gov===UI.gov),avg=DB.projects.length?DB.projects.reduce((a,p)=>a+p.progress,0)/DB.projects.length:0;
+  return `<div class="kpis">${kpi('map',DB.projects.length,'مشروع')}${kpi('check',DB.projects.filter(p=>p.progress>=100).length,'مكتمل','ok')}${kpi('zap',fmt(avg,0)+'%','متوسط الإنجاز الكلي')}${kpi('warn',DB.projects.filter(p=>projInfo(p).level!=='ok').length,'مشروع يحتاج متابعة مالية',DB.projects.some(p=>projInfo(p).level!=='ok')?'warn':'ok')}</div>
+  <div class="mapwrap"><div class="card"><h3>${ic('map')} خريطة المحافظات (تخطيطية)</h3><div class="mapbox">${mapSvg()}</div>
+   <div class="legend"><span><i style="background:#f5a524"></i>إنجاز أقل من 40%</span><span><i style="background:#1457d9"></i>40–79%</span><span><i style="background:#0f9d6a"></i>80% فأكثر</span><span><i style="background:#94a3b8"></i>لا مشاريع</span><span><i style="background:#fff;border:3px solid #d62839"></i>تجاوز مالي</span></div></div>
+   <div class="card"><h3>${UI.gov?'مشاريع محافظة '+esc(UI.gov):'كل المشاريع'} <span class="sp">${UI.gov?`<button class="btn sm" data-act="govSel" data-id="">عرض الكل</button>`:''}<button class="btn pri sm" data-act="projAdd">${ic('plus',15)} مشروع جديد</button></span></h3>
+   <div style="max-height:700px;overflow:auto">${list.length?list.map(projCard).join(''):'<div class="empty">لا توجد مشاريع في هذه المحافظة</div>'}</div></div></div>`;
+};
+function projForm(p){
+  const g0=p?.gov||GOVS[0].n,wl=n=>(GOVS.find(g=>g.n===n)?.w||[]).map(w=>({v:w,l:w}));
+  formModal({title:p?'تعديل مشروع':'مشروع جديد',fields:[{k:'name',label:'اسم المشروع',req:1,value:p?.name,full:1},
+   {k:'gov',label:'المحافظة',type:'select',options:GOVS.map(g=>({v:g.n,l:g.n})),value:g0},{k:'wil',label:'الولاية',type:'select',options:wl(g0),value:p?.wil},
+   {k:'budget',label:'الميزانية المعتمدة (ر.ع)',type:'number',req:1,value:p?.budget},{k:'progress',label:'نسبة الإنجاز %',type:'number',value:p?.progress??0},
+   {k:'start',label:'تاريخ البدء',type:'date',value:p?.start||todayStr()},{k:'end',label:'تاريخ الانتهاء المخطط',type:'date',value:p?.end}],
+   after:f=>f.elements.gov.addEventListener('change',()=>{f.elements.wil.innerHTML=wl(f.elements.gov.value).map(o=>`<option>${esc(o.l)}</option>`).join('')}),
+   onSubmit:v=>{v.progress=Math.max(0,Math.min(100,v.progress));if(p){const b=projInfo(p).level;Object.assign(p,v);afterChange(p.id,b)}else DB.projects.push({id:'P'+uid(),...v});save();render()}});
+}
+
+/* ---------- الدورة المستندية ---------- */
+function reqState(r){
+  if(r.state==='done')return ['ok','مكتمل'];if(r.state==='rejected')return ['bad','مرفوض'];
+  if(!r.received)return overdue(r)?['bad','تأكيد الاستلام متأخر']:['warn','بانتظار تأكيد الاستلام'];return ['info','قيد الإجراء'];
+}
+VIEWS.wf=()=>{
+  const f=UI.reqF,list=DB.requests.filter(r=>f==='all'||(f==='wait'&&r.state==='open'&&!r.received)||(f==='open'&&r.state==='open')||(f==='done'&&r.state!=='open')).sort((a,b)=>b.since-a.since);
+  const r=DB.requests.find(x=>x.id===UI.reqSel);
+  const flt=[['all','الكل'],['open','مفتوحة'],['wait','بانتظار الاستلام'],['done','مغلقة']];
+  return `<div class="g2" style="grid-template-columns:1fr 1.5fr"><div class="card"><div class="row sb" style="margin-bottom:10px"><h3 style="margin:0">طلبات الكوتيشن</h3><button class="btn pri sm" data-act="reqNew">${ic('plus',15)} طلب جديد</button></div>
+   <div class="row" style="margin-bottom:12px">${flt.map(([k,l])=>`<button class="btn sm ${f===k?'pri':''}" data-act="reqF" data-id="${k}">${l}</button>`).join('')}</div>
+   ${list.length?list.map(x=>{const [c,t]=reqState(x);return `<div class="req ${x.id===UI.reqSel?'on':''}" data-act="reqOpen" data-id="${x.id}"><div class="row sb"><b>${esc(x.title)}</b><span class="badge ${c}">${t}</span></div><div class="mut">${M(x.amount)} • ${STAGES[x.stage]} • ${esc(x.requester)}</div></div>`}).join(''):'<div class="empty">لا توجد طلبات</div>'}</div>
+  <div class="card">${r?reqDetail(r):'<div class="empty">اختر طلباً لعرض مساره</div>'}</div></div>`;
+};
+function reqDetail(r){
+  const [c,t]=reqState(r),open=r.state==='open';
+  const steps=STAGES.map((s,i)=>{let cl=i<r.stage||r.state==='done'?'done':i===r.stage?(r.received?'cur':'wait'):'';if(r.state==='rejected'&&i===r.stage)cl='';return `<div class="st ${cl}"><div class="d">${cl==='done'?ic('check',16):i+1}</div>${s}</div>`}).join('');
+  let actions='';
+  if(open&&!r.received)actions+=`<button class="btn ok" data-act="reqRecv" data-id="${r.id}">${ic('check')} تأكيد الاستلام في «${STAGES[r.stage]}»</button>`;
+  if(open&&r.received&&r.stage<4)actions+=`<button class="btn pri" data-act="reqFwd" data-id="${r.id}">اعتماد وإحالة إلى «${STAGES[r.stage+1]}»</button>`;
+  if(open&&r.received&&r.stage===4)actions+=`<button class="btn pri" data-act="reqClose" data-id="${r.id}">${ic('check')} إصدار أمر الشراء وإغلاق الطلب</button>`;
+  if(open&&r.stage>0)actions+=`<button class="btn" data-act="reqRet" data-id="${r.id}">إرجاع للمرحلة السابقة</button>`;
+  if(open)actions+=`<button class="btn bad" data-act="reqRej" data-id="${r.id}">رفض الطلب</button>`;
+  return `<div class="row sb"><h3 style="margin:0">${esc(r.title)}</h3><span class="badge ${c}">${t}</span></div>
+  <div class="kv" style="margin:12px 0"><span>القيمة التقديرية</span><b>${M(r.amount)}</b><span>مقدّم الطلب</span><span>${esc(r.requester)} — ${esc(r.dept)}</span><span>المشروع</span><span>${esc(projName(r.projectId))}</span><span>الجهة الحالية</span><span>${STAGES[r.stage]}</span></div>
+  ${overdue(r)?`<div class="alert danger">${ic('warn')}<span>لم تؤكّد «${STAGES[r.stage]}» استلام الطلب منذ أكثر من ${OVERDUE_H} ساعة — يلزم المتابعة.</span></div>`:''}
+  <div class="stepper">${steps}</div><div class="row" style="margin-bottom:18px">${actions}</div>
+  <h4 style="margin:0 0 10px">سجل الحركة</h4><div class="log">${[...r.log].reverse().map(l=>`<div><b>${esc(l.text)}</b><div class="mut">${dt(l.t)}</div></div>`).join('')}</div>`;
+}
+function reqLog(r,text){r.log.push({t:Date.now(),text});r.since=Date.now()}
+function reqNote(title,label,req,cb){formModal({title,fields:[{k:'note',label,type:'textarea',full:1,req}],onSubmit:v=>{cb(v.note);save();render()}})}
+
+/* ---------- المخزون ---------- */
+VIEWS.inv=()=>{
+  const val=DB.items.reduce((a,i)=>a+i.qty*i.cost,0),low=DB.items.filter(i=>stockLv(i)!=='ok').length,mv=[...DB.moves].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
+  return `<div class="kpis">${kpi('box',DB.items.length,'صنف')}${kpi('dollar',M(val),'القيمة الإجمالية للمخزون')}${kpi('warn',low,'صنف عند/تحت الحد الأدنى',low?'bad':'ok')}${kpi('file',DB.moves.length,'حركة مسجّلة')}</div>
+  <div class="card" style="margin-bottom:16px"><div class="row sb" style="margin-bottom:12px"><h3 style="margin:0">أرصدة الأصناف</h3><div class="row"><button class="btn ok sm" data-act="moveAdd" data-id="" data-x="in">${ic('plus',15)} حركة دخول</button><button class="btn sm" data-act="moveAdd" data-id="" data-x="out">حركة خروج</button><button class="btn pri sm" data-act="itemAdd">${ic('plus',15)} صنف جديد</button></div></div>
+  <div class="tw"><table><thead><tr><th>الرمز</th><th>الصنف</th><th>الفئة</th><th>الرصيد</th><th style="min-width:130px">مقابل الحد الأدنى</th><th>سعر الوحدة</th><th>القيمة</th><th>الحالة</th><th></th></tr></thead><tbody>
+  ${DB.items.map(i=>{const s=stockLv(i);return `<tr><td class="num">${esc(i.code)}</td><td><b>${esc(i.name)}</b></td><td>${esc(i.cat)}</td><td class="num"><b>${fmt(i.qty)}</b> ${esc(i.unit)}</td>
+  <td>${bar(i.min?i.qty/(i.min*2)*100:100,s)}<div class="mut">الحد الأدنى ${fmt(i.min)}</div></td><td class="num">${M3(i.cost)}</td><td class="num">${M(i.qty*i.cost)}</td>
+  <td><span class="badge ${s}">${s==='bad'?'نفد':s==='warn'?'منخفض':'متوفر'}</span></td>
+  <td style="white-space:nowrap"><button class="btn sm ok" data-act="moveAdd" data-id="${i.id}" data-x="in">دخول</button><button class="btn sm" data-act="moveAdd" data-id="${i.id}" data-x="out">خروج</button><button class="btn sm" data-act="itemEdit" data-id="${i.id}">${ic('edit',14)}</button></td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="card"><h3>آخر الحركات</h3><div class="tw"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>المشروع</th><th>المرجع</th><th>القيمة</th></tr></thead><tbody>
+  ${mv.map(m=>{const it=DB.items.find(i=>i.id===m.itemId);return `<tr><td class="num">${esc(m.date)}</td><td><span class="badge ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'دخول':'خروج'}</span></td><td>${esc(it?.name||'محذوف')}</td><td class="num">${fmt(m.qty)}</td><td>${esc(projName(m.projectId))}</td><td>${esc(m.ref)}</td><td class="num">${M3(m.qty*(it?.cost||0))}</td></tr>`}).join('')}</tbody></table></div></div>`;
+};
+
+/* ---------- التحليل المالي ---------- */
+function calcTender(t){
+  const direct=t.materials+t.labor+t.equipment+t.sub,ovh=direct*t.ovh/100,cont=direct*t.cont/100,bond=t.value*t.bond/100*0.015*t.months/12; // رسوم ضمان الأداء 1.5% سنوياً
+  const cost=direct+ovh+cont+bond,profit=t.value-cost,margin=t.value?profit/t.value:0,n=Math.max(1,Math.round(t.months)),r=Math.pow(1+t.rate/100,1/12)-1;
+  let npv=0;for(let m=1;m<=n;m++)npv+=profit/n/Math.pow(1+r,m);
+  const mg=k=>t.value?(t.value-cost*(1+k))/t.value:0,minBid=cost/(1-t.target/100);
+  let v=['bad','غير مجدية — الهامش أقل من 5% أو الربح سالب. لا يُنصح بالتقديم بهذا السعر.'];
+  if(margin>=t.target/100&&npv>0)v=['ok','جدوى مرتفعة — الهامش يحقق المستهدف. يُوصى بالتقديم.'];
+  else if(margin>=.05&&npv>0)v=['warn','جدوى مقبولة — الهامش دون المستهدف. راجع التكاليف أو ارفع سعر العرض.'];
+  return {direct,ovh,cont,bond,cost,profit,margin,npv,minBid,m10:mg(.1),m20:mg(.2),v};
+}
+function tenderOut(){
+  const t=UI.tender,c=calcTender(t);
+  return `<div class="verdict ${c.v[0]}">${c.v[1]}</div>
+  <div class="kpis" style="grid-template-columns:1fr 1fr">${kpi('dollar',M(c.cost),'إجمالي التكلفة')}${kpi('chart',M(c.profit),'الربح المتوقع',c.profit<0?'bad':'ok')}${kpi('zap',fmt(c.margin*100,1)+'%','هامش الربح',c.margin>=t.target/100?'ok':c.margin>=.05?'warn':'bad')}${kpi('dollar',M(c.npv),'صافي القيمة الحالية NPV',c.npv<0?'bad':'ok')}</div>
+  <table><tbody><tr><td>التكاليف المباشرة</td><td class="num">${M(c.direct)}</td></tr><tr><td>مصاريف عامة (${t.ovh}%)</td><td class="num">${M(c.ovh)}</td></tr><tr><td>احتياطي طوارئ (${t.cont}%)</td><td class="num">${M(c.cont)}</td></tr><tr><td>رسوم ضمان الأداء</td><td class="num">${M(c.bond)}</td></tr>
+  <tr><td><b>الحد الأدنى للسعر لتحقيق هامش ${t.target}%</b></td><td class="num"><b>${M(c.minBid)}</b></td></tr>
+  <tr><td>الهامش لو زادت التكاليف 10%</td><td class="num">${fmt(c.m10*100,1)}%</td></tr><tr><td>الهامش لو زادت التكاليف 20%</td><td class="num">${fmt(c.m20*100,1)}%</td></tr></tbody></table>`;
+}
+const tIn=(k,l,step)=>`<label class="fld"><span>${l}</span><input type="number" step="${step||'any'}" min="0" data-in="tin" data-k="${k}" value="${UI.tender[k]}"></label>`;
+function finTabs(){
+  const T=[['budget','الميزانيات والتنبيهات'],['exp','المصاريف'],['tender','دراسة جدوى المناقصات'],['rep','التقارير المحاسبية']];
+  return `<div class="tabs">${T.map(([k,l])=>`<button class="tab ${UI.finTab===k?'on':''}" data-act="finTab" data-id="${k}">${l}</button>`).join('')}</div>`;
+}
+VIEWS.fin=()=>{
+  const t=UI.finTab;let b='';
+  if(t==='budget'){
+    const tb=DB.projects.reduce((a,p)=>a+p.budget,0),ts=DB.expenses.reduce((a,e)=>a+e.amount,0),te=DB.projects.reduce((a,p)=>a+p.budget*p.progress/100,0),al=DB.projects.filter(p=>projInfo(p).level!=='ok');
+    b=`<div class="kpis">${kpi('dollar',M(tb),'إجمالي الميزانيات')}${kpi('chart',M(te),'المقدّر حسب الإنجاز')}${kpi('dollar',M(ts),'الفعلي المصروف',ts>te*1.1?'warn':'ok')}${kpi('warn',al.length,'مشروع بتنبيه مالي',al.length?'bad':'ok')}</div>
+    ${al.map(p=>`<div class="alert ${projInfo(p).level}">${ic('warn')}<span><b>${esc(p.name)}</b> — ${esc(projInfo(p).msg)}</span></div>`).join('')}
+    <div class="card" style="margin:16px 0"><h3>مقارنة الميزانية والمقدّر والفعلي</h3>${barsSvg(DB.projects.map(p=>{const i=projInfo(p);return {label:p.name,vals:[p.budget,i.est,i.spent]}}),['الميزانية','المقدّر حسب الإنجاز','الفعلي'],['#9fb6e8','#f5a524','#1457d9'])}</div>
+    <div class="card"><h3>جدول الميزانيات <span class="mut" style="font-weight:400">— المقدّر = الميزانية × نسبة الإنجاز، وينبَّه عند تجاوز الفعلي للمقدّر بأكثر من 10% أو بلوغ 85% من الميزانية أو تجاوزها</span></h3>
+    <div class="tw"><table><thead><tr><th>المشروع</th><th>الميزانية (قابلة للتعديل)</th><th>الإنجاز</th><th>المقدّر</th><th>الفعلي</th><th>الفرق (فعلي − مقدّر)</th><th style="min-width:120px">الاستهلاك</th><th>الحالة</th></tr></thead><tbody>
+    ${DB.projects.map(p=>{const i=projInfo(p);return `<tr><td><b>${esc(p.name)}</b><div class="mut">${esc(p.gov)}</div></td><td style="min-width:130px"><input type="number" min="0" step="any" value="${p.budget}" data-in="budget" data-id="${p.id}"></td><td class="num">${p.progress}%</td><td class="num">${M(i.est)}</td><td class="num">${M(i.spent)}</td>
+    <td class="num" style="color:var(--${i.variance>0?'bad':'ok'})">${i.variance>0?'+':''}${M(i.variance)}</td><td>${bar(i.usage*100,lvCls(i.level))}<div class="mut">${fmt(i.usage*100,0)}%</div></td><td><span class="badge ${lvCls(i.level)}">${lvTxt(i.level)}</span></td></tr>`}).join('')}</tbody>
+    <tfoot><tr><td>الإجمالي</td><td class="num">${M(tb)}</td><td></td><td class="num">${M(te)}</td><td class="num">${M(ts)}</td><td class="num">${M(ts-te)}</td><td></td><td></td></tr></tfoot></table></div></div>`;
+  }
+  if(t==='exp'){
+    const list=DB.expenses.filter(e=>!UI.expProj||e.projectId===UI.expProj).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
+    const cat=CATS.map(c=>({l:c,v:DB.expenses.filter(e=>e.cat===c&&(!UI.expProj||e.projectId===UI.expProj)).reduce((a,e)=>a+e.amount,0)})).filter(x=>x.v>0);
+    b=`<div class="g2"><div class="card"><div class="tb"><select data-in="expproj"><option value="">كل المشاريع</option>${DB.projects.map(p=>`<option value="${p.id}" ${UI.expProj===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+    <button class="btn pri" data-act="expAdd" style="margin-inline-start:auto">${ic('plus')} تسجيل مصروف</button></div>
+    <div class="tw"><table><thead><tr><th>التاريخ</th><th>المشروع</th><th>البند</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>
+    ${list.map(e=>`<tr><td class="num">${esc(e.date)}</td><td>${esc(projName(e.projectId))}</td><td><span class="badge info">${esc(e.cat)}</span></td><td>${esc(e.desc)}${e.src==='inventory'?' <span class="badge mu">مخزني</span>':''}</td><td class="num">${M3(e.amount)}</td><td><button class="ib" style="width:30px;height:30px" data-act="expDel" data-id="${e.id}">${ic('trash',15)}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد مصاريف</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h3>التوزيع حسب البند</h3>${cat.length?donutSvg(cat):'<div class="empty">لا بيانات</div>'}</div></div>`;
+  }
+  if(t==='tender'){
+    b=`<div class="g2 eq"><div class="card"><h3>${ic('file')} بيانات المناقصة</h3><div class="grid2">
+    <label class="fld full"><span>اسم المناقصة</span><input data-in="tname" value="${esc(UI.tender.name)}" placeholder="مثال: مناقصة تمديد شبكة — الرستاق"></label>
+    ${tIn('value','قيمة العرض المقترح (ر.ع)')}${tIn('months','مدة التنفيذ (أشهر)')}${tIn('materials','تكلفة المواد')}${tIn('labor','تكلفة العمالة')}${tIn('equipment','تكلفة المعدات')}${tIn('sub','مقاولو الباطن')}
+    ${tIn('ovh','مصاريف عامة %')}${tIn('cont','احتياطي طوارئ %')}${tIn('bond','ضمان الأداء % من القيمة')}${tIn('rate','معدل الخصم السنوي %')}${tIn('target','هامش الربح المستهدف %')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" data-act="tenderSave">${ic('check')} حفظ الدراسة</button><button class="btn" data-act="tenderReset">إعادة تعيين</button></div></div>
+    <div class="card"><h3>${ic('chart')} نتيجة الدراسة</h3><div id="tOut">${tenderOut()}</div></div></div>
+    <div class="card"><h3>الدراسات المحفوظة</h3><div class="tw"><table><thead><tr><th>المناقصة</th><th>القيمة</th><th>التكلفة</th><th>الهامش</th><th>القرار</th><th></th></tr></thead><tbody>
+    ${DB.tenders.map(t=>{const c=calcTender(t);return `<tr><td><b>${esc(t.name||'بدون اسم')}</b><div class="mut">${esc(t.date||'')}</div></td><td class="num">${M(t.value)}</td><td class="num">${M(c.cost)}</td><td class="num">${fmt(c.margin*100,1)}%</td><td><span class="badge ${c.v[0]}">${c.v[0]==='ok'?'مجدية':c.v[0]==='warn'?'مراجعة':'غير مجدية'}</span></td>
+    <td style="white-space:nowrap"><button class="btn sm" data-act="tenderLoad" data-id="${t.id}">فتح</button><button class="btn sm bad" data-act="tenderDel" data-id="${t.id}">${ic('trash',14)}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">لا توجد دراسات محفوظة</td></tr>'}</tbody></table></div></div>`;
+  }
+  if(t==='rep'){b=`<div class="row no-print" style="margin-bottom:14px"><button class="btn pri" data-act="repPrint">${ic('print')} طباعة / حفظ PDF</button><button class="btn" data-act="repCsv">${ic('dl')} تصدير CSV (Excel)</button></div><div class="card rep">${buildReport()}</div>`}
+  return finTabs()+b;
+};
+function buildReport(){
+  const tb=DB.projects.reduce((a,p)=>a+p.budget,0),ts=DB.expenses.reduce((a,e)=>a+e.amount,0),te=DB.projects.reduce((a,p)=>a+p.budget*p.progress/100,0);
+  const inv=DB.items.reduce((a,i)=>a+i.qty*i.cost,0);
+  return `<div class="hd"><div><h1 style="margin:0;font-size:20px">${esc(DB.company)}</h1><div class="mut">التقرير المالي الشامل للمحاسبة</div></div><div class="mut" style="text-align:end">تاريخ الإصدار: ${todayStr()}<br>العملة: ريال عماني</div></div>
+  <h2>1. الميزانيات مقابل المقدّر والفعلي</h2><div class="tw"><table><thead><tr><th>المشروع</th><th>المحافظة</th><th>الميزانية</th><th>الإنجاز</th><th>المقدّر</th><th>الفعلي</th><th>الفرق</th><th>الاستهلاك</th><th>الحالة</th></tr></thead><tbody>
+  ${DB.projects.map(p=>{const i=projInfo(p);return `<tr><td>${esc(p.name)}</td><td>${esc(p.gov)}</td><td class="num">${fmt(p.budget,3)}</td><td class="num">${p.progress}%</td><td class="num">${fmt(i.est,3)}</td><td class="num">${fmt(i.spent,3)}</td><td class="num">${fmt(i.variance,3)}</td><td class="num">${fmt(i.usage*100,1)}%</td><td>${lvTxt(i.level)}</td></tr>`}).join('')}</tbody>
+  <tfoot><tr><td colspan="2">الإجمالي</td><td class="num">${fmt(tb,3)}</td><td></td><td class="num">${fmt(te,3)}</td><td class="num">${fmt(ts,3)}</td><td class="num">${fmt(ts-te,3)}</td><td class="num">${fmt(tb?ts/tb*100:0,1)}%</td><td></td></tr></tfoot></table></div>
+  <h2>2. المصاريف حسب البند</h2><div class="tw"><table><thead><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr></thead><tbody>${CATS.map(c=>{const v=DB.expenses.filter(e=>e.cat===c).reduce((a,e)=>a+e.amount,0);return `<tr><td>${c}</td><td class="num">${fmt(v,3)}</td><td class="num">${fmt(ts?v/ts*100:0,1)}%</td></tr>`}).join('')}</tbody></table></div>
+  <h2>3. تقييم المخزون</h2><div class="tw"><table><thead><tr><th>الرمز</th><th>الصنف</th><th>الرصيد</th><th>سعر الوحدة</th><th>القيمة</th></tr></thead><tbody>${DB.items.map(i=>`<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="num">${fmt(i.qty)} ${esc(i.unit)}</td><td class="num">${fmt(i.cost,3)}</td><td class="num">${fmt(i.qty*i.cost,3)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">إجمالي قيمة المخزون</td><td class="num">${fmt(inv,3)}</td></tr></tfoot></table></div>
+  <h2>4. دراسات جدوى المناقصات</h2><div class="tw"><table><thead><tr><th>المناقصة</th><th>القيمة</th><th>التكلفة</th><th>الربح</th><th>الهامش</th><th>NPV</th></tr></thead><tbody>${DB.tenders.map(t=>{const c=calcTender(t);return `<tr><td>${esc(t.name)}</td><td class="num">${fmt(t.value,3)}</td><td class="num">${fmt(c.cost,3)}</td><td class="num">${fmt(c.profit,3)}</td><td class="num">${fmt(c.margin*100,1)}%</td><td class="num">${fmt(c.npv,3)}</td></tr>`}).join('')||'<tr><td colspan="6">لا توجد دراسات</td></tr>'}</tbody></table></div>
+  <h2>5. الطلبات المفتوحة في الدورة المستندية</h2><div class="tw"><table><thead><tr><th>الطلب</th><th>القيمة</th><th>المرحلة</th><th>الحالة</th></tr></thead><tbody>${DB.requests.filter(r=>r.state==='open').map(r=>`<tr><td>${esc(r.title)}</td><td class="num">${fmt(r.amount,3)}</td><td>${STAGES[r.stage]}</td><td>${reqState(r)[1]}</td></tr>`).join('')||'<tr><td colspan="4">لا توجد طلبات مفتوحة</td></tr>'}</tbody></table></div>
+  <div class="sign"><div>إعداد: المحاسب</div><div>مراجعة: المدير المالي</div><div>اعتماد: المدير العام</div></div>`;
+}
+function csvReport(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[],add=(...a)=>rows.push(a.map(q).join(','));
+  add(DB.company,'التقرير المالي',todayStr());add();add('الميزانيات');add('المشروع','المحافظة','الميزانية','الإنجاز %','المقدّر','الفعلي','الفرق','الاستهلاك %','الحالة');
+  DB.projects.forEach(p=>{const i=projInfo(p);add(p.name,p.gov,p.budget,p.progress,i.est.toFixed(3),i.spent.toFixed(3),i.variance.toFixed(3),(i.usage*100).toFixed(1),lvTxt(i.level))});
+  add();add('المصاريف');add('التاريخ','المشروع','البند','البيان','المبلغ');DB.expenses.forEach(e=>add(e.date,projName(e.projectId),e.cat,e.desc,e.amount));
+  add();add('المخزون');add('الرمز','الصنف','الرصيد','الوحدة','سعر الوحدة','القيمة');DB.items.forEach(i=>add(i.code,i.name,i.qty,i.unit,i.cost,(i.qty*i.cost).toFixed(3)));
+  add();add('دراسات المناقصات');add('المناقصة','القيمة','التكلفة','الربح','الهامش %','NPV');DB.tenders.forEach(t=>{const c=calcTender(t);add(t.name,t.value,c.cost.toFixed(3),c.profit.toFixed(3),(c.margin*100).toFixed(1),c.npv.toFixed(3))});
+  return '﻿'+rows.join('\r\n');
+}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* تنبيه فوري عند تدهور حالة مشروع بعد أي تعديل */
+function afterChange(pid,before){const p=proj(pid);if(!p)return;const i=projInfo(p);if(lvRank(i.level)>lvRank(before))toast(`${p.name}: ${i.msg}`,i.level==='danger'?'danger':'warn',8000)}
+
+/* ============================================================
+   الإجراءات (Event delegation)
+   ============================================================ */
+const ACT={
+ nav:id=>{UI.view=id;UI.hrSel=null;closePop();render();window.scrollTo(0,0)},
+ bell:()=>{const p=$('#pop');if(!p.hidden){p.hidden=true;return}const a=getAlerts();p.innerHTML=`<b>التنبيهات (${a.length})</b><div style="margin-top:8px">${a.length?a.map(alertRow).join(''):'<div class="empty">لا توجد تنبيهات</div>'}</div>`;p.hidden=false},
+ theme:()=>{DB.theme=DB.theme==='dark'?'light':'dark';save();applyTheme()},
+ settings:()=>formModal({title:'الإعدادات والنسخ الاحتياطي',submit:'حفظ الاسم',fields:[{k:'company',label:'اسم الشركة (يظهر في التقارير)',value:DB.company,full:1}],onSubmit:v=>{DB.company=v.company||DB.company;save();render()},
+   after:f=>{const box=document.createElement('div');box.className='row';box.style.cssText='grid-column:1/-1;margin-top:8px';box.innerHTML=`<button type="button" class="btn" id="bkE">${ic('dl')} تصدير نسخة JSON</button><button type="button" class="btn" id="bkI">استيراد نسخة</button><button type="button" class="btn bad" id="bkR">استعادة البيانات التجريبية</button>`;f.querySelector('.grid2').appendChild(box);
+     $('#bkE').onclick=()=>download('electric-platform-backup-'+todayStr()+'.json',JSON.stringify(DB,null,1),'application/json');$('#bkI').onclick=()=>$('#importFile').click();
+     $('#bkR').onclick=()=>{if(confirmBox('سيتم استبدال كل بياناتك بالبيانات التجريبية. متابعة؟')){DB=seed();save();document.querySelector('.ov')?.remove();applyTheme();render()}}}}),
+ /* الموارد البشرية */
+ hrOpen:id=>{UI.hrSel=id;render()},hrClose:()=>{UI.hrSel=null;render()},
+ hrAdd:()=>formModal({title:'موظف جديد',fields:empFields(),onSubmit:v=>{const id='E'+uid();DB.employees.push({id,...v,docs:[],training:[]});save();UI.hrSel=id;render()}}),
+ hrEdit:id=>{const e=DB.employees.find(x=>x.id===id);formModal({title:'تعديل بيانات الموظف',fields:empFields(e),onSubmit:v=>{Object.assign(e,v);save();render()}})},
+ hrDel:id=>{if(confirmBox('حذف هذا الموظف وكل وثائقه وسجل تدريبه نهائياً؟')){DB.employees=DB.employees.filter(e=>e.id!==id);UI.hrSel=null;save();render()}},
+ docAdd:id=>{const e=DB.employees.find(x=>x.id===id);formModal({title:'إضافة وثيقة رسمية',fields:[{k:'type',label:'نوع الوثيقة',req:1,ph:'بطاقة شخصية، جواز سفر، رخصة…',full:1},{k:'no',label:'الرقم'},{k:'expiry',label:'تاريخ الانتهاء',type:'date',req:1}],onSubmit:v=>{e.docs.push({id:uid(),...v});save();render()}})},
+ docDel:(id,t)=>{const e=DB.employees.find(x=>x.id===id);e.docs=e.docs.filter(d=>d.id!==t.dataset.x);save();render()},
+ trAdd:id=>{const e=DB.employees.find(x=>x.id===id);formModal({title:'إضافة دورة تدريبية',fields:[{k:'course',label:'اسم الدورة',req:1,full:1},{k:'provider',label:'الجهة المنفذة'},{k:'hours',label:'عدد الساعات',type:'number',req:1},{k:'date',label:'تاريخ الدورة',type:'date',value:todayStr()}],onSubmit:v=>{e.training.push({id:uid(),...v});save();render()}})},
+ trDel:(id,t)=>{const e=DB.employees.find(x=>x.id===id);e.training=e.training.filter(d=>d.id!==t.dataset.x);save();render()},
+ /* المشاريع */
+ govSel:id=>{UI.gov=id&&UI.gov!==id?id:null;render()},
+ projAdd:()=>projForm(null),projEdit:id=>projForm(proj(id)),
+ projDel:id=>{if(confirmBox('حذف المشروع وكل مصاريفه المسجلة؟')){DB.projects=DB.projects.filter(p=>p.id!==id);DB.expenses=DB.expenses.filter(e=>e.projectId!==id);save();render()}},
+ /* الدورة المستندية */
+ reqF:id=>{UI.reqF=id;render()},reqOpen:id=>{UI.reqSel=id;render()},
+ reqNew:()=>formModal({title:'طلب كوتيشن جديد',fields:[{k:'title',label:'وصف الطلب',req:1,full:1},{k:'amount',label:'القيمة التقديرية (ر.ع)',type:'number',req:1},{k:'projectId',label:'المشروع',type:'select',options:[{v:'',l:'— بدون —'},...DB.projects.map(p=>({v:p.id,l:p.name}))]},
+   {k:'requester',label:'مقدّم الطلب',req:1},{k:'dept',label:'القسم الطالب',type:'select',options:DEPTS.map(d=>({v:d,l:d}))}],
+   onSubmit:v=>{const r={id:'R'+uid(),...v,stage:0,received:true,state:'open',since:Date.now(),log:[]};reqLog(r,'أُنشئ الطلب من قسم '+v.dept);DB.requests.push(r);UI.reqSel=r.id;UI.reqF='all';save();render()}}),
+ reqRecv:id=>{const r=DB.requests.find(x=>x.id===id);r.received=true;reqLog(r,`أكّدت «${STAGES[r.stage]}» استلام الطلب`);save();render();toast('تم تأكيد الاستلام','ok')},
+ reqFwd:id=>{const r=DB.requests.find(x=>x.id===id);reqNote('اعتماد وإحالة','ملاحظات (اختياري)',0,n=>{r.stage++;r.received=false;reqLog(r,`اعتُمد في المرحلة السابقة وأُحيل إلى «${STAGES[r.stage]}» — بانتظار تأكيد الاستلام${n?' — '+n:''}`)})},
+ reqRet:id=>{const r=DB.requests.find(x=>x.id===id);reqNote('إرجاع الطلب','سبب الإرجاع',1,n=>{r.stage--;r.received=false;reqLog(r,`أُرجع إلى «${STAGES[r.stage]}» — ${n}`)})},
+ reqRej:id=>{const r=DB.requests.find(x=>x.id===id);reqNote('رفض الطلب','سبب الرفض',1,n=>{r.state='rejected';reqLog(r,`رُفض الطلب — ${n}`)})},
+ reqClose:id=>{const r=DB.requests.find(x=>x.id===id);r.state='done';reqLog(r,'صدر أمر الشراء وأُغلق الطلب');save();render();toast('أُغلق الطلب وصدر أمر الشراء','ok')},
+ /* المخزون */
+ itemAdd:()=>itemForm(null),itemEdit:id=>itemForm(DB.items.find(i=>i.id===id)),
+ moveAdd:(id,t)=>{
+   formModal({title:t.dataset.x==='in'?'حركة دخول':'حركة خروج',fields:[{k:'itemId',label:'الصنف',type:'select',options:DB.items.map(i=>({v:i.id,l:`${i.name} (الرصيد ${fmt(i.qty)})`})),value:id||DB.items[0]?.id,full:1},
+    {k:'type',label:'نوع الحركة',type:'select',options:[{v:'in',l:'دخول'},{v:'out',l:'خروج'}],value:t.dataset.x},{k:'qty',label:'الكمية',type:'number',req:1},
+    {k:'projectId',label:'المشروع (للخروج: يُسجَّل كمصروف)',type:'select',options:[{v:'',l:'— بدون —'},...DB.projects.map(p=>({v:p.id,l:p.name}))]},{k:'date',label:'التاريخ',type:'date',value:todayStr()},{k:'ref',label:'المرجع / ملاحظة',full:1}],
+    onSubmit:v=>{
+      const it=DB.items.find(i=>i.id===v.itemId);if(!it||v.qty<=0){toast('أدخل كمية صحيحة','warn');return false}
+      if(v.type==='out'&&v.qty>it.qty){toast(`الكمية المطلوبة أكبر من الرصيد المتاح (${fmt(it.qty)} ${it.unit})`,'danger');return false}
+      const before=v.projectId?projInfo(proj(v.projectId)).level:'ok',was=stockLv(it);
+      it.qty+=v.type==='in'?v.qty:-v.qty;const m={id:uid(),...v,ref:v.ref||(v.type==='in'?'توريد':'صرف')};DB.moves.push(m);
+      if(v.type==='out'&&v.projectId)DB.expenses.push({id:uid(),projectId:v.projectId,cat:'مواد',amount:+(v.qty*it.cost).toFixed(3),desc:`صرف مخزني: ${it.name} × ${fmt(v.qty)}`,date:v.date,src:'inventory',moveId:m.id});
+      save();render();toast('تم تحديث الرصيد: '+fmt(it.qty)+' '+it.unit,'ok');
+      const now=stockLv(it);if(now!=='ok'&&now!==was)toast(`${now==='bad'?'نفد':'انخفض'} مخزون «${it.name}» — الرصيد ${fmt(it.qty)} والحد الأدنى ${fmt(it.min)}`,now==='bad'?'danger':'warn',8000);
+      if(v.projectId)afterChange(v.projectId,before);
+    }});
+ },
+ /* المالية */
+ finTab:id=>{UI.finTab=id;render()},
+ expAdd:()=>formModal({title:'تسجيل مصروف فعلي',fields:[{k:'projectId',label:'المشروع',type:'select',options:DB.projects.map(p=>({v:p.id,l:p.name})),value:UI.expProj||DB.projects[0]?.id,full:1},{k:'cat',label:'البند',type:'select',options:CATS.map(c=>({v:c,l:c}))},{k:'amount',label:'المبلغ (ر.ع)',type:'number',req:1},
+   {k:'date',label:'التاريخ',type:'date',value:todayStr()},{k:'desc',label:'البيان',req:1}],
+   onSubmit:v=>{if(v.amount<=0){toast('أدخل مبلغاً صحيحاً','warn');return false}const b=projInfo(proj(v.projectId)).level;DB.expenses.push({id:uid(),...v});save();render();toast('سُجّل المصروف','ok',2500);afterChange(v.projectId,b)}}),
+ expDel:id=>{if(confirmBox('حذف هذا المصروف؟')){DB.expenses=DB.expenses.filter(e=>e.id!==id);save();render()}},
+ tenderSave:()=>{const t=UI.tender;if(!t.name.trim()){toast('أدخل اسم المناقصة أولاً','warn');return}DB.tenders.push({id:uid(),...t,date:todayStr()});save();render();toast('حُفظت دراسة الجدوى','ok')},
+ tenderLoad:id=>{const t=DB.tenders.find(x=>x.id===id);UI.tender={...t};render();window.scrollTo(0,0)},
+ tenderDel:id=>{if(confirmBox('حذف الدراسة؟')){DB.tenders=DB.tenders.filter(t=>t.id!==id);save();render()}},
+ tenderReset:()=>{UI.tender={name:'',value:0,materials:0,labor:0,equipment:0,sub:0,ovh:8,cont:5,months:6,rate:6,bond:5,target:12};render()},
+ repPrint:()=>window.print(),
+ repCsv:()=>download('financial-report-'+todayStr()+'.csv',csvReport(),'text/csv;charset=utf-8')
+};
+function itemForm(i){
+  formModal({title:i?'تعديل صنف':'صنف جديد',fields:[{k:'code',label:'الرمز',req:1,value:i?.code},{k:'name',label:'اسم الصنف',req:1,value:i?.name},{k:'cat',label:'الفئة',value:i?.cat},{k:'unit',label:'الوحدة',value:i?.unit||'قطعة'},
+   {k:'cost',label:'سعر الوحدة (ر.ع)',type:'number',value:i?.cost},{k:'min',label:'الحد الأدنى للتنبيه',type:'number',value:i?.min},...(i?[]:[{k:'qty',label:'الرصيد الافتتاحي',type:'number',value:0}])],
+   onSubmit:v=>{if(i)Object.assign(i,v);else DB.items.push({id:'I'+uid(),...v});save();render()}});
+}
+function closePop(){$('#pop').hidden=true}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!e.target.closest('#pop')&&!e.target.closest('#bellBtn'))closePop();
+  if(!t||t.tagName==='INPUT'||t.tagName==='SELECT')return;
+  const f=ACT[t.dataset.act];if(f)f(t.dataset.id,t,e);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.ov')?.remove();closePop()}});
+/* إدخالات حيّة (بدون إعادة رسم كاملة للحفاظ على التركيز) */
+document.addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.in;if(!k)return;
+  if(k==='hrq'){UI.hrQ=t.value;$('#hrBody').innerHTML=hrRows()}
+  else if(k==='tin'){UI.tender[t.dataset.k]=parseFloat(t.value)||0;$('#tOut').innerHTML=tenderOut()}
+  else if(k==='tname'){UI.tender.name=t.value}
+  else if(k==='prog'){const el=$('#pg'+t.dataset.id);if(el)el.textContent=t.value+'%'}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,k=t.dataset.in;if(!k)return;
+  if(k==='hrdept'){UI.hrDept=t.value;render()}
+  else if(k==='expproj'){UI.expProj=t.value;render()}
+  else if(k==='prog'){const p=proj(t.dataset.id),b=projInfo(p).level;p.progress=+t.value;save();render();afterChange(p.id,b)}
+  else if(k==='budget'){const p=proj(t.dataset.id),b=projInfo(p).level;p.budget=Math.max(0,parseFloat(t.value)||0);save();render();afterChange(p.id,b)}
+});
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.projects)||!Array.isArray(o.employees))throw 0;DB=o;save();document.querySelector('.ov')?.remove();applyTheme();render();toast('تم استيراد النسخة','ok')}catch(x){toast('ملف غير صالح','danger')}};
+  r.readAsText(f);e.target.value='';
+});
+
+/* ---------- التشغيل ---------- */
+function applyTheme(){document.documentElement.dataset.theme=DB.theme||'light';$('#themeBtn').innerHTML=ic(DB.theme==='dark'?'sun':'moon')}
+function render(){
+  const al=getAlerts(),nb={hr:al.filter(a=>a.v==='hr').length,fin:al.filter(a=>a.v==='fin').length,wf:al.filter(a=>a.v==='wf').length,inv:al.filter(a=>a.v==='inv').length};
+  const N=[['dash','home','لوحة القيادة'],['hr','users','الموارد البشرية'],['prj','map','إدارة المشاريع'],['wf','file','الدورة المستندية'],['inv','box','المخزون'],['fin','chart','التحليل المالي']];
+  $('#side').innerHTML=`<div class="logo"><i>${ic('zap',22)}</i><div><b>${esc(DB.company)}</b><small>منصة الإدارة المتكاملة</small></div></div>`+
+   N.map(([k,i,l])=>`<button class="nav ${UI.view===k?'on':''}" data-act="nav" data-id="${k}">${ic(i)}<span>${l}</span>${nb[k]?`<em>${nb[k]}</em>`:''}</button>`).join('')+`<div class="foot">البيانات محفوظة في هذا المتصفح</div>`;
+  $('#ttl').innerHTML=`${TITLES[UI.view][0]}<small>${TITLES[UI.view][1]}</small>`;
+  $('#view').innerHTML=VIEWS[UI.view]();
+  $('#bellBtn').innerHTML=ic('bell')+(al.length?`<span class="dot">${al.length}</span>`:'');
+  $('#setBtn').innerHTML=ic('gear');
+  document.title=TITLES[UI.view][0]+' — '+DB.company;
+}
+applyTheme();render();
+</script>
+</body>
+</html>
