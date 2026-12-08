@@ -162,6 +162,8 @@ details.sty{border:1px solid var(--line);border-radius:12px;padding:10px 14px;ma
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.logo,.side .foot{display:none}.nav{width:auto;white-space:nowrap}.main{padding:0 14px 30px}.grid2{grid-template-columns:1fr}}
 @media print{.side,.top,.tabs,.no-print,.toasts,.drawer{display:none!important}.app{display:block}.main{padding:0}body{background:#fff;color:#000}.card{box-shadow:none;border:0;padding:0}:root{--card:#fff;--ink:#000;--line:#bbb;--bg:#fff}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <div class="app">
@@ -344,9 +346,93 @@ function seed(){
 
 /* ---------- التخزين ---------- */
 const KEY='electric.platform.v1';
+const CLIENT_ID='c_'+Math.random().toString(36).slice(2,10);
+
+const firebaseConfig={
+  apiKey:"AIzaSyBookFWvDPYuSBRcd0Iwe81daDcygb3wLs",
+  authDomain:"elect-7dbc5.firebaseapp.com",
+  projectId:"elect-7dbc5",
+  storageBucket:"elect-7dbc5.firebasestorage.app",
+  messagingSenderId:"819951316308",
+  appId:"1:819951316308:web:3dd24d18df73c07f61ecc1",
+  measurementId:"G-TL6CF2RWX9"
+};
+
+let fsDoc=null;
+try{
+  if(window.firebase){
+    if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+    fsDoc=firebase.firestore().collection('platforms').doc('electric_v1');
+  }
+}catch(e){console.error('Firebase init error:',e);}
+
 let DB=(()=>{try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.projects)return ensure(o)}}catch(e){}if(window.EMBED&&Array.isArray(window.EMBED.projects))return ensure(window.EMBED);return seed()})();
 let saveWarned=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){if(!saveWarned){saveWarned=true;toast('تعذّر الحفظ في المتصفح (المساحة ممتلئة) — صغّر حجم الصور أو صدّر نسخة احتياطية','danger')}return false}};
+
+function setCloudBadge(txt,cls='mu'){
+  let b=document.getElementById('cloudBadge');
+  if(!b){
+    const top=document.querySelector('.top');
+    if(!top)return;
+    b=document.createElement('span');
+    b.id='cloudBadge';
+    b.style.cssText='font-size:12px;margin-inline-end:6px';
+    top.insertBefore(b,top.querySelector('#qTools'));
+  }
+  b.className='badge '+cls;
+  b.textContent=txt;
+}
+
+const save=()=>{
+  let ok=true;
+  const payload=JSON.stringify(DB);
+  try{localStorage.setItem(KEY,payload)}catch(e){if(!saveWarned){saveWarned=true;toast('تعذّر الحفظ المحلي — يتم الاعتماد على السحابة','warn')}ok=false}
+  if(fsDoc){
+    if(new Blob([payload]).size>950000){
+      toast('حجم البيانات اقترب من الحد الأقصى لـ Firestore (1 ميجابايت) — يُنصح بتصغير حجم الصور المرفوعة','danger',8000);
+      return ok;
+    }
+    setCloudBadge('جاري الحفظ…','warn');
+    fsDoc.set({payload,updatedAt:Date.now(),updatedBy:CLIENT_ID})
+      .then(()=>setCloudBadge('متصل بالسحابة ✓','ok'))
+      .catch(err=>{
+        console.error(err);
+        setCloudBadge('خطأ في الحفظ السحابي','bad');
+        toast('تعذّر الحفظ في Firebase — تأكد من تفعيل Firestore وقواعد الصلاحيات','danger',7000);
+      });
+  }
+  return ok;
+};
+
+setTimeout(function initCloudSync(){
+  if(!fsDoc){setCloudBadge('وضع محلي فقط','mu');return}
+  setCloudBadge('جاري الاتصال…','info');
+  fsDoc.onSnapshot(snap=>{
+    if(!snap.exists){
+      save();
+      return;
+    }
+    const d=snap.data();
+    setCloudBadge('متصل بالسحابة ✓','ok');
+    if(!d||!d.payload||d.updatedBy===CLIENT_ID)return;
+    try{
+      const oldNotes=new Set((DB.notes||[]).map(n=>n.id));
+      DB=ensure(JSON.parse(d.payload));
+      try{localStorage.setItem(KEY,d.payload)}catch(e){}
+      applyTheme();
+      if(ME){
+        render();
+        myNotes().filter(n=>!oldNotes.has(n.id)&&isUnread(n)).slice(0,3).forEach(n=>toast(n.text,'info',9000));
+      }else{
+        const lgCo=document.getElementById('lgCo');
+        if(lgCo)lgCo.textContent=DB.company;
+      }
+    }catch(e){console.error('Sync parse error:',e)}
+  },err=>{
+    console.error('Firestore listen error:',err);
+    setCloudBadge('غير متصل بالسحابة','bad');
+  });
+},0);
 const UI={view:'dash',hrQ:'',hrDept:'',hrSel:null,gov:null,reqSel:'R1',reqF:'all',finTab:'budget',expProj:'',tender:null};
 UI.tender={name:'',value:350000,materials:140000,labor:60000,equipment:30000,sub:40000,ovh:8,cont:5,months:8,rate:6,bond:5,target:12};
 
